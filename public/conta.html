@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Entre ou crie sua conta gratuita para sincronizar sua estante de livros.">
+    <title>Minha conta — Biblioteca Arcana</title>
+    <link rel="stylesheet" href="/styles.css?v=20260822-1"><link rel="stylesheet" href="/theme.css?v=20260916-1">
+  </head>
+  <body>
+    <header class="site-header"><div class="site-header-inner"><a class="brand" href="/" aria-label="Biblioteca Arcana, página inicial"><span class="brand-mark" aria-hidden="true">BA</span><span class="brand-name">Biblioteca Arcana</span></a><button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="siteMenu"><span class="sr-only">Abrir menu</span><span aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></button><nav class="site-menu" id="siteMenu" aria-label="Menu principal"><a href="/">Pesquisar</a><a href="/traduzir.html">Traduzir PDF</a><a href="/estante.html">Minha estante</a><a href="/ajuda.html">Ajuda</a><a href="/sobre.html">Como funciona</a></nav><div class="header-tools"><a class="header-account" data-account-link href="/conta.html" title="Entrar ou criar conta" aria-label="Entrar ou criar conta"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg><span data-account-label>Entrar</span></a></div></div></header>
+
+    <main class="page-main">
+      <div class="page-intro"><p class="eyebrow">Sua conta</p><h1>Uma estante que acompanha você.</h1><p>Criar conta é gratuito e opcional. Ela serve para guardar seus livros e encontrá-los em qualquer aparelho.</p></div>
+
+      <p id="accountStatus" class="account-status" role="status" aria-live="polite"></p>
+
+      <section class="page-card account-unavailable" id="accountUnavailable" hidden>
+        <h2>Contas indisponíveis neste servidor</h2>
+        <p>O cadastro está desativado nesta instalação. Você pode continuar usando a pesquisa e a estante neste navegador normalmente.</p>
+        <p><a class="text-link" href="/">Voltar para a pesquisa</a></p>
+      </section>
+
+      <section class="account-grid" id="authSection" hidden>
+        <div class="page-card">
+          <div class="auth-tabs" role="tablist" aria-label="Entrar ou criar conta">
+            <button class="auth-tab active" id="tabLogin" type="button" role="tab" aria-selected="true" aria-controls="loginPanel">Entrar</button>
+            <button class="auth-tab" id="tabRegister" type="button" role="tab" aria-selected="false" aria-controls="registerPanel">Criar conta</button>
+          </div>
+
+          <form id="loginForm" class="auth-form" novalidate>
+            <label class="filter-field" for="loginEmail">E-mail<input id="loginEmail" name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com"></label>
+            <label class="filter-field" for="loginPassword">Senha<input id="loginPassword" name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Sua senha"></label>
+            <button class="action-btn primary" id="loginSubmit" type="submit">Entrar</button>
+            <p class="auth-error" id="loginError" role="alert" hidden></p>
+          </form>
+
+          <form id="registerForm" class="auth-form" novalidate hidden>
+            <label class="filter-field" for="registerName">Nome<input id="registerName" name="name" type="text" autocomplete="name" required minlength="2" maxlength="60" placeholder="Como devemos chamar você"></label>
+            <label class="filter-field" for="registerEmail">E-mail<input id="registerEmail" name="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com"></label>
+            <label class="filter-field" for="registerPassword">Senha<input id="registerPassword" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="Mínimo de 8 caracteres"></label>
+            <button class="action-btn primary" id="registerSubmit" type="submit">Criar conta gratuita</button>
+            <p class="auth-error" id="registerError" role="alert" hidden></p>
+            <p class="auth-legal">Ao criar a conta você concorda com o uso responsável do serviço. Veja a <a href="/privacidade.html">política de privacidade</a>.</p>
+          </form>
+        </div>
+
+        <aside class="page-card">
+          <h2>O que a conta faz</h2>
+          <ul>
+            <li><strong>Sincroniza a estante:</strong> os livros guardados aparecem em qualquer navegador ou aparelho.</li>
+            <li><strong>Mantém seus dados:</strong> a estante continua aqui quando você troca de computador.</li>
+            <li><strong>Nada de cobrança:</strong> o cadastro é gratuito e não pede cartão.</li>
+            <li><strong>Sem senha no seu e-mail:</strong> guardamos apenas o hash da senha, que não pode ser lido por nós.</li>
+          </ul>
+          <p class="auth-note">Você pode usar o site sem conta. Nesse caso, a estante fica salva apenas neste navegador.</p>
+        </aside>
+      </section>
+
+      <section class="page-card profile-card" id="profileSection" hidden>
+        <div class="section-heading">
+          <div><h2 id="profileName">Sua conta</h2><p class="stats-last" id="profileEmail"></p></div>
+          <button class="action-btn" id="logoutButton" type="button">Sair</button>
+        </div>
+        <div class="profile-summary">
+          <div><strong id="profileShelfCount">0</strong><span>livros na estante sincronizada</span></div>
+          <div><strong id="profileSince">—</strong><span>conta criada em</span></div>
+        </div>
+        <p class="auth-note" id="profileSyncNote">Sua estante é sincronizada automaticamente ao guardar um livro.</p>
+
+        <details class="password-details">
+          <summary>Trocar senha</summary>
+          <form id="passwordForm" class="auth-form" novalidate>
+            <label class="filter-field" for="currentPassword">Senha atual<input id="currentPassword" type="password" autocomplete="current-password" required></label>
+            <label class="filter-field" for="newPassword">Nova senha<input id="newPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Mínimo de 8 caracteres"></label>
+            <button class="action-btn" type="submit">Atualizar senha</button>
+            <p class="auth-error" id="passwordError" role="alert" hidden></p>
+          </form>
+        </details>
+
+        <p class="auth-note">Precisa remover sua conta e seus dados? Envie um pedido para <a href="mailto:contato@bibliotecaarcana.com" id="deleteAccountLink">contato@bibliotecaarcana.com</a>.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer"><div class="content-shell footer-inner"><span>Biblioteca Arcana · <span data-current-year></span></span><span><a href="/ajuda.html">Ajuda</a><a href="/privacidade.html">Privacidade</a><a href="/sobre.html">Como funciona</a></span></div></footer>
+    <script src="/account-sync.js?v=20260916-1" defer></script>
+    <script src="/site.js?v=20260916-1" defer></script>
+    <script src="/account.js?v=20260916-1" defer></script>
+  </body>
+</html>

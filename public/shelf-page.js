@@ -3,9 +3,14 @@
 const SHELF_KEY = "biblioteca-arcana-shelf";
 const listNode = document.querySelector("#shelfPageList");
 const countNode = document.querySelector("#shelfPageCount");
+const accountHint = document.querySelector("#shelfAccountHint");
 
 function readShelf() {
   try { return JSON.parse(localStorage.getItem(SHELF_KEY)) || []; } catch { return []; }
+}
+
+function writeShelf(list) {
+  try { localStorage.setItem(SHELF_KEY, JSON.stringify(list)); } catch { /* sem armazenamento */ }
 }
 
 function renderShelfPage() {
@@ -30,11 +35,14 @@ function renderShelfPage() {
     actions.className = "shelf-actions";
     addLink(actions, item.sourceUrl, "Abrir fonte");
     addLink(actions, item.pdfUrl, "Abrir PDF");
+    addLink(actions, item.torrentUrl, "Torrent");
     const remove = document.createElement("button");
     remove.type = "button";
     remove.textContent = "Remover";
     remove.addEventListener("click", () => {
-      localStorage.setItem(SHELF_KEY, JSON.stringify(readShelf().filter((saved) => saved.id !== item.id)));
+      const updated = readShelf().filter((saved) => saved.id !== item.id);
+      if (window.BA?.shelf) window.BA.shelf.push(updated);
+      else writeShelf(updated);
       renderShelfPage();
     });
     actions.append(remove);
@@ -53,4 +61,29 @@ function addLink(parent, href, label) {
   parent.append(link);
 }
 
+function renderAccountHint() {
+  if (!accountHint) return;
+  const user = window.BA?.auth?.state?.user;
+  accountHint.hidden = false;
+  accountHint.replaceChildren();
+  if (user) {
+    accountHint.append(`Sincronizada com a conta de ${user.name}. `);
+  } else if (window.BA?.auth?.available()) {
+    accountHint.append("Esta estante está salva apenas neste navegador. ");
+    const link = document.createElement("a");
+    link.href = "/conta.html";
+    link.textContent = "Entre na sua conta para sincronizar";
+    accountHint.append(link, ".");
+  } else {
+    accountHint.textContent = "Esta estante está salva apenas neste navegador.";
+  }
+}
+
 renderShelfPage();
+renderAccountHint();
+
+if (window.BA?.shelf) {
+  window.BA.shelf.sync().then(renderShelfPage).finally(renderAccountHint);
+}
+window.addEventListener("ba:shelf", renderShelfPage);
+window.addEventListener("ba:account", renderAccountHint);
