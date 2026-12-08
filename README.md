@@ -19,7 +19,9 @@ A aplicação tem uma interface com tema de biblioteca arcana ("Biblioteca Arcan
 - **Filtro por idioma** (português, inglês, espanhol, francês, alemão, italiano) com detecção de títulos em português.
 - **Opção de exibir somente resultados com PDF disponível**.
 - **Filtros avançados**: ordenação (relevância, ano, fonte, título), faixa de ano (mín./máx.), formato (PDF, ePub, áudio, texto) e coleção (livro, artigo, audiolivro, texto).
-- **Estante de favoritos** ("Minha estante"): guarde resultados com um toque na estrela; ficam salvos no navegador (localStorage) em um painel lateral.
+- **Estante de favoritos** ("Minha estante"): guarde resultados com um toque na estrela; ficam salvos no navegador (localStorage) e, com conta, sincronizados entre aparelhos.
+- **Contas opcionais** (`/conta.html`): cadastro e login com senha protegida por PBKDF2, sessão em cookie assinado (HMAC) e sincronização da estante via `/api/shelf`. O site continua funcionando sem conta.
+- **Monetização pronta para ligar**: espaços de anúncio no topo, no meio e no rodapé, carregados apenas após consentimento explícito do visitante (LGPD/GDPR), com página de privacidade e link de patrocínio por e-mail.
 - **Histórico de buscas** recentes com atalhos para repetir uma busca.
 - **Sorteio da coruja**: pesquisa um clássico da literatura aleatoriamente.
 - **Exportar resultados em CSV** (compatível com Excel) e **copiar link da busca** (inclui filtros e idioma).
@@ -77,6 +79,13 @@ O servidor sobe em `http://127.0.0.1:4173` (defina `PORT` na variável de ambien
 | `TRANSLATION_CONCURRENCY` | `8` | Requisições simultâneas ao serviço de tradução (reduzido automaticamente para MyMemory) |
 | `TRANSLATION_CHUNK_CHARS` | `1800` | Tamanho máximo de caracteres por bloco enviado ao tradutor |
 | `PDF_TRANSLATION_MAX_BYTES` | `104857600` | Tamanho máximo do PDF enviado (100 MB; ajuste conforme o limite da hospedagem) |
+| `SESSION_SECRET` | aleatório em Node | Chave que assina o cookie de sessão. **Defina em produção** para que as sessões sobrevivam a reinícios |
+| `ACCOUNTS_FILE` | `data/accounts.json` | Arquivo de contas usado no runtime Node (ignorado pelo git) |
+| `CONTACT_EMAIL` | vazio | E-mail exibido na política de privacidade e no rodapé |
+| `SPONSOR_EMAIL` | igual a `CONTACT_EMAIL` | E-mail do link "Anuncie" |
+| `ADSENSE_CLIENT` | vazio | ID do AdSense (ex.: `ca-pub-0000000000000000`). Sem ele os anúncios não aparecem |
+| `ADS_ENABLED` | `1` | `0` desliga os anúncios mesmo com `ADSENSE_CLIENT` definido |
+| `ADSENSE_SLOT_TOP` / `_INLINE` / `_FOOTER` | vazio | IDs dos blocos de anúncio correspondentes aos espaços da página |
 
 ## Verificação
 
@@ -86,9 +95,9 @@ npm run check
 ./check.ps1
 ```
 
-Executa a checagem de sintaxe em `server.js`, `worker.js`, `translate_pdf.js` e `public/app.js`.
+Executa a checagem de sintaxe em `server.js`, `worker.js`, `auth.js`, `translate_pdf.js` e nos scripts de `public/` (busca, tradução, estante, conta e monetização).
 
-Os testes automatizados cobrem detecção de idioma, tradução de PDF, limites de entrada, endpoint HTTP e carregamento das fontes pelo binding de assets.
+Os testes automatizados cobrem detecção de idioma, tradução de PDF, limites de entrada, endpoint HTTP, carregamento das fontes pelo binding de assets e o fluxo completo de contas (cadastro, login, sessão, estante e configuração de anúncios).
 
 ## Deploy (GitHub Actions + Cloudflare Workers)
 
@@ -127,6 +136,31 @@ O deploy acontece automaticamente em todo `git push` na `main`. O site fica em `
 
 O `wrangler.toml` cria o binding `AI` para o modelo de tradução da Cloudflare. Ele precisa estar habilitado na conta; o uso é cobrado por tokens conforme o modelo. Se o binding não estiver disponível, o Worker usa `TRANSLATION_API_URL` ou o fallback MyMemory.
 
+### Ativar contas no Worker (KV)
+
+No runtime Node as contas usam `data/accounts.json`. No Worker elas precisam de um namespace KV:
+
+```bash
+npx wrangler kv namespace create ACCOUNTS
+```
+
+Copie o `id` retornado para o `wrangler.toml`:
+
+```toml
+[[kv_namespaces]]
+binding = "ACCOUNTS"
+id = "<id do namespace>"
+```
+
+E defina os segredos:
+
+```bash
+npx wrangler secret put SESSION_SECRET
+npx wrangler secret put ADSENSE_CLIENT   # opcional: liga os anúncios
+```
+
+Sem o binding `ACCOUNTS`, a API responde 503 e a página de conta mostra um aviso — o resto do site segue funcionando normalmente. A estante continua salva no navegador.
+
 Também é possível publicar localmente:
 
 ```bash
@@ -155,6 +189,11 @@ npm run deploy   # publica direto
 │   ├── index.html     # Interface (Biblioteca Arcana)
 │   ├── styles.css     # Estilos
 │   ├── app.js         # Lógica do front-end
+│   ├── account-sync.js # Sessão e sincronização da estante no navegador
+│   ├── account.js     # Página de conta (entrar, criar, trocar senha)
+│   ├── monetization.js # Anúncios + consentimento
+│   ├── conta.html     # Cadastro e login
+│   ├── privacidade.html # Política de privacidade
 │   └── assets/        # Recursos estáticos
 ├── .github/workflows/deploy.yml  # Deploy automático (GitHub Actions → Cloudflare)
 ├── check.ps1          # Checagem de sintaxe (Windows/Codex)
@@ -204,6 +243,22 @@ Resposta (JSON):
 ```
 
 Os resultados consolidados incluem o campo `mergedFrom`, que lista as fontes que tinham o mesmo livro e foram unidas no cartão, e `category` (`livro`, `artigo`, `audiolivro` ou `texto`) usado pelos filtros de coleção.
+
+### `GET /api/config`
+
+Configuração pública do site: nome, e-mails de contato/patrocínio, se as contas estão ativas e quais espaços de anúncio existem. O front-end usa essa resposta para decidir se mostra o aviso de cookies e se carrega o AdSense.
+
+### `POST /api/auth/register` · `POST /api/auth/login` · `POST /api/auth/logout`
+
+Recebem `{ "name", "email", "password" }` (cadastro) ou `{ "email", "password" }` (login) em JSON. A resposta define o cookie `ba_session` (HttpOnly, SameSite=Lax). Erros voltam com mensagem em português e status 400/401/409/429.
+
+### `GET /api/auth/me` · `POST /api/auth/password`
+
+`me` devolve `{ "user": { "name", "email", "shelfCount", "createdAt" } }` ou `{ "user": null }`. `password` recebe `{ "currentPassword", "newPassword" }` e exige sessão ativa.
+
+### `GET /api/shelf` · `PUT /api/shelf`
+
+Lê e substitui a estante da conta autenticada (`{ "items": [...] }`, até 300 livros). Cada item guarda `id`, `title`, `authors`, `site`, `year`, `sourceUrl`, `pdfUrl` e `torrentUrl`; outros campos são descartados e URLs são validadas.
 
 ### `GET /api/sources`
 

@@ -125,9 +125,12 @@
 
     try {
       const remote = await api("/api/shelf");
-      const merged = mergeShelves(local, Array.isArray(remote.items) ? remote.items : []);
+      const remoteItems = Array.isArray(remote.items) ? remote.items : [];
+      const merged = mergeShelves(local, remoteItems);
       writeLocalShelf(merged);
-      if (merged.length !== (remote.items || []).length || local.length) {
+      const remoteIds = new Set(remoteItems.map((item) => item.id));
+      const needsUpload = merged.length !== remoteItems.length || merged.some((item) => !remoteIds.has(item.id));
+      if (needsUpload) {
         await api("/api/shelf", { method: "PUT", body: JSON.stringify({ items: merged }) });
       }
       window.dispatchEvent(new CustomEvent("ba:shelf", { detail: { items: merged } }));
