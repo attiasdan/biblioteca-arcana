@@ -51,6 +51,23 @@ test("configuração pública informa se contas e anúncios estão ativos", asyn
   assert.equal(body.ads.consentRequired, true);
 });
 
+test("configuração pública expõe os slots de anúncio quando configurados", async () => {
+  const env = {
+    env: {
+      ADSENSE_CLIENT: "ca-pub-1234567890",
+      ADSENSE_SLOT_TOP: "111",
+      ADSENSE_SLOT_INLINE: "222",
+      CONTACT_EMAIL: "contato@exemplo.com"
+    }
+  };
+  const response = await call("http://localhost/api/config", new Request("http://localhost/api/config"), env);
+  const body = JSON.parse(response.body);
+  assert.equal(body.ads.enabled, true);
+  assert.equal(body.ads.client, "ca-pub-1234567890");
+  assert.equal(body.ads.slots.inline, "222");
+  assert.equal(body.contactEmail, "contato@exemplo.com");
+});
+
 test("cadastro rejeita e-mail inválido e senha curta", async () => {
   const invalidEmail = await call(
     "http://localhost/api/auth/register",

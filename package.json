@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check worker.js && node --check auth.js && node --check translate_pdf.js && node --check public/app.js && node --check public/site.js && node --check public/translate.js && node --check public/shelf-page.js && node --check public/account-sync.js && node --check public/account.js",
+    "check": "node --check server.js && node --check worker.js && node --check auth.js && node --check translate_pdf.js && node --check public/app.js && node --check public/site.js && node --check public/translate.js && node --check public/shelf-page.js && node --check public/account-sync.js && node --check public/account.js && node --check public/monetization.js",
     "test": "node --test test/translation.test.js test/server.test.js test/auth.test.js",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
