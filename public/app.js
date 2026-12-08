@@ -27,8 +27,6 @@ const setProgress = (percent) => {
 const owlTitle = document.querySelector("#owlTitle");
 const owlMessage = document.querySelector("#owlMessage");
 const owlAction = document.querySelector("#owlAction");
-const fxLayer = document.querySelector("#fxLayer");
-const fxToggle = document.querySelector("#fxToggle");
 const randomBtn = document.querySelector("#randomBtn");
 const shareBtn = document.querySelector("#shareBtn");
 const exportBtn = document.querySelector("#exportBtn");
@@ -49,12 +47,6 @@ const statsGrid = document.querySelector("#statsGrid");
 const statsFact = document.querySelector("#statsFact");
 const statsStatus = document.querySelector("#statsStatus");
 const statsLast = document.querySelector("#statsLast");
-const translateForm = document.querySelector("#translateForm");
-const translateFile = document.querySelector("#translateFile");
-const translateSource = document.querySelector("#translateSource");
-const translateTarget = document.querySelector("#translateTarget");
-const translateBtn = document.querySelector("#translateBtn");
-const translateStatus = document.querySelector("#translateStatus");
 const pdfTranslateDialog = document.querySelector("#pdfTranslateDialog");
 const pdfTranslateDialogForm = document.querySelector("#pdfTranslateDialogForm");
 const pdfTranslateBook = document.querySelector("#pdfTranslateBook");
@@ -64,12 +56,6 @@ const pdfTranslateDialogStatus = document.querySelector("#pdfTranslateDialogStat
 const pdfTranslateSubmit = document.querySelector("#pdfTranslateSubmit");
 const pdfTranslateCancel = document.querySelector("#pdfTranslateCancel");
 const translationProgress = {
-  upload: {
-    wrap: document.querySelector("#translateProgress"),
-    text: document.querySelector("#translateProgressText"),
-    eta: document.querySelector("#translateProgressEta"),
-    bar: document.querySelector("#translateProgressBar")
-  },
   remote: {
     wrap: document.querySelector("#pdfTranslateProgress"),
     text: document.querySelector("#pdfTranslateProgressText"),
@@ -80,7 +66,6 @@ const translationProgress = {
 
 const SHELF_KEY = "biblioteca-arcana-shelf";
 const HISTORY_KEY = "biblioteca-arcana-history";
-const MOTION_KEY = "biblioteca-arcana-motion";
 const MAX_HISTORY = 8;
 
 const LANGUAGE_LABELS = {
@@ -101,11 +86,11 @@ function updateSearchNote() {
 }
 
 const OWL_PHASES = [
-  { title: "As estantes se abrem…", msg: "Consultando catálogos gratuitos e públicos em paralelo." },
-  { title: "A coruja voa entre os acervos…", msg: "Lendo APIs e páginas de busca de dezenas de bibliotecas." },
-  { title: "Caçando PDFs públicos…", msg: "Raspando motores de busca atrás de arquivos abertos." },
-  { title: "Unificando o que é igual…", msg: "Consolidando o mesmo livro encontrado em vários catálogos." },
-  { title: "Organizando o salão…", msg: "Ranqueando as melhores pistas e conferindo licenças." }
+  { title: "Consultando catálogos…", msg: "Buscando em fontes públicas em paralelo." },
+  { title: "Comparando resultados…", msg: "Reunindo informações de bibliotecas e serviços de busca." },
+  { title: "Verificando formatos…", msg: "Identificando PDFs, ePubs, textos e audiolivros." },
+  { title: "Removendo duplicados…", msg: "Unificando a mesma obra encontrada em fontes diferentes." },
+  { title: "Organizando resultados…", msg: "Ordenando as opções para você encontrar o melhor acesso." }
 ];
 
 const CURATED_QUERIES = [
@@ -132,7 +117,6 @@ const motionReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matc
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  castSpell(searchBtn);
   runSearch();
 });
 
@@ -147,93 +131,97 @@ pdfOnlyInput.addEventListener("change", () => {
 
 for (const control of [sortInput, yearMinInput, yearMaxInput, categoryInput, ...formatCheckboxes]) {
   control.addEventListener("input", () => { if (state.payload) renderFiltered(); });
-  control.addEventListener("change", () => { if (state.payload) renderFiltered(); });
+  control.addEventListener("change", () => {
+    if (!state.payload) return;
+    syncUrl();
+    renderFiltered();
+  });
 }
+
+const SEARCH_TIMEOUT_MS = 60000;
+let searchController = null;
 
 async function runSearch() {
   const query = queryInput.value.trim();
-  if (!query) return;
+  if (!query) {
+    messageNode.classList.remove("error");
+    messageNode.textContent = "Digite um título, autor ou ISBN para começar.";
+    queryInput.focus();
+    return;
+  }
+
+  // Cancela uma busca anterior para não misturar respostas fora de ordem.
+  if (searchController) searchController.abort();
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timeout = controller
+    ? setTimeout(() => controller.abort(), SEARCH_TIMEOUT_MS)
+    : null;
+  searchController = controller;
+  const requestId = (state.requestId || 0) + 1;
+  state.requestId = requestId;
 
   const params = new URLSearchParams({ q: query, lang: languageInput.value });
   if (pdfOnlyInput.checked) params.set("pdf", "1");
 
+  searchBtn.disabled = true;
+  searchBtn.textContent = "Pesquisando…";
   startLoading();
   try {
-    const response = await fetch(`/api/search?${params}`);
-    if (!response.ok) throw new Error("A busca não pôde ser concluída.");
-    state.payload = await response.json();
+    const response = await fetch(`/api/search?${params}`, {
+      signal: controller ? controller.signal : undefined,
+      headers: { Accept: "application/json" }
+    });
+    if (!response.ok) {
+      let detail = "";
+      try { detail = (await response.json()).error || ""; } catch { /* resposta não JSON */ }
+      throw new Error(detail || `A busca falhou (código ${response.status}).`);
+    }
+    const payload = await response.json();
+    if (requestId !== state.requestId) return;
+    state.payload = payload;
     pushHistory(query);
-    syncUrl(query);
+    syncUrl();
     renderFiltered(true);
   } catch (error) {
-    messageNode.classList.add("error");
-    messageNode.textContent = error.message || "Falha de rede. Tente novamente.";
+    if (requestId !== state.requestId) return;
+    showSearchError(error);
   } finally {
-    stopLoading();
+    clearTimeout(timeout);
+    if (requestId === state.requestId) {
+      searchController = null;
+      searchBtn.disabled = false;
+      searchBtn.textContent = "Pesquisar";
+      stopLoading();
+    }
   }
+}
+
+function showSearchError(error) {
+  const timedOut = error && error.name === "AbortError";
+  const message = timedOut
+    ? "A busca demorou mais que o esperado. Verifique sua conexão e tente novamente."
+    : (error && error.message) || "Não foi possível concluir a busca agora.";
+
+  if (state.previousCards?.length) {
+    resultsNode.replaceChildren(...state.previousCards);
+  } else {
+    resultsNode.replaceChildren();
+  }
+
+  messageNode.classList.add("error");
+  messageNode.replaceChildren(document.createTextNode(`${message} `));
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.className = "message-retry";
+  retry.textContent = "Tentar de novo";
+  retry.addEventListener("click", () => runSearch());
+  messageNode.append(retry);
+
+  owlTitle.textContent = "Não foi possível buscar agora.";
+  owlMessage.textContent = "Tente novamente em instantes. As fontes públicas às vezes ficam lentas.";
 }
 
 /* ============ Tradução de PDF ============ */
-
-translateForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const file = translateFile.files?.[0];
-  const source = translateSource.value;
-  const target = translateTarget.value;
-
-  if (!file) {
-    setTranslateStatus("Escolha um arquivo PDF.", true);
-    return;
-  }
-  if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") {
-    setTranslateStatus("O arquivo precisa estar no formato PDF.", true);
-    return;
-  }
-  if (file.size > 100 * 1024 * 1024) {
-    setTranslateStatus("O PDF excede o limite de 100 MB.", true);
-    return;
-  }
-  if (source !== "auto" && source === target) {
-    setTranslateStatus("Escolha idiomas de origem e destino diferentes.", true);
-    return;
-  }
-
-  translateBtn.disabled = true;
-  translateBtn.textContent = "Traduzindo o livro…";
-  setTranslateStatus("Extraindo texto, traduzindo blocos e reconstruindo as páginas…");
-  startTranslationProgress("upload", estimateTranslationSeconds(file.size));
-  try {
-    const params = new URLSearchParams({ source, target });
-    const response = await fetch(`/api/translate-pdf?${params}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/pdf" },
-      body: file
-    });
-    if (!response.ok) {
-      let message = "A tradução não pôde ser concluída.";
-      try { message = (await response.json()).error || message; } catch { /* resposta não JSON */ }
-      throw new Error(message);
-    }
-
-    const pages = await downloadTranslatedResponse(
-      response,
-      `livro-traduzido-${source === "auto" ? "detectado" : source}-${target}.pdf`
-    );
-    setTranslateStatus(`PDF traduzido baixado${pages ? ` (${pages} páginas)` : ""}.`, false);
-    toast("O PDF traduzido foi baixado");
-  } catch (error) {
-    setTranslateStatus(error.message || "Falha de rede ao traduzir o PDF.", true);
-  } finally {
-    finishTranslationProgress("upload", !translateStatus.classList.contains("error"));
-    translateBtn.disabled = false;
-    translateBtn.textContent = "Traduzir e baixar PDF";
-  }
-});
-
-function setTranslateStatus(message, error = false) {
-  translateStatus.textContent = message;
-  translateStatus.classList.toggle("error", error);
-}
 
 async function downloadTranslatedResponse(response, filename) {
   const translated = await response.blob();
@@ -326,11 +314,6 @@ function setPdfTranslateDialogStatus(message, error = false) {
   pdfTranslateDialogStatus.classList.toggle("error", error);
 }
 
-function estimateTranslationSeconds(bytes) {
-  const megabytes = Math.max(0.1, bytes / (1024 * 1024));
-  return Math.round(Math.min(12 * 60, Math.max(25, 25 + megabytes * 9)));
-}
-
 function formatDuration(seconds) {
   const rounded = Math.max(0, Math.round(seconds));
   if (rounded < 60) return `${rounded}s`;
@@ -400,6 +383,8 @@ function startLoading() {
   state.loading = true;
   document.body.classList.add("loading");
   progressWrap.hidden = false;
+  state.previousCards = Array.from(resultsNode.children);
+  resultsNode.setAttribute("aria-busy", "true");
   resultsNode.replaceChildren();
 
   for (let i = 0; i < 6; i++) {
@@ -437,6 +422,7 @@ function stopLoading() {
   clearInterval(state.owlTimer);
   state.owlTimer = null;
   progressWrap.hidden = true;
+  resultsNode.setAttribute("aria-busy", "false");
   setProgress(100);
 }
 
@@ -514,12 +500,9 @@ function renderFiltered(celebrate = false) {
   updateSourcePill(payload.providerStatus || []);
 
   if (celebrate) {
-    if (!motionReduced && !document.body.classList.contains("motion-paused") && items.length) {
+    if (!motionReduced && items.length) {
       const best = document.querySelector(".result-card.best-choice");
-      if (best) {
-        const rect = best.getBoundingClientRect();
-        burstAtPoint(rect.left + rect.width / 2, rect.top + 24, 16, true);
-      }
+      if (best) best.classList.add("best-choice");
     }
     summaryNode.classList.remove("flash");
     void summaryNode.offsetWidth;
@@ -538,19 +521,16 @@ function renderFiltered(celebrate = false) {
 
   owlAction.hidden = !items.length;
   if (items.length) {
-    owlTitle.textContent = "Encontrei o que procurava.";
+    owlTitle.textContent = "Melhor correspondência encontrada.";
     typeOwl(items[0].pdfUrl
-      ? "Esta é a minha escolha: PDF direto disponível. Clique para abrir o salão."
-      : "Esta é a minha escolha: a melhor pista entre os acervos consultados.");
+      ? "Há um PDF disponível para abrir diretamente."
+      : "Esta é a melhor correspondência entre os acervos consultados.");
   } else {
-    owlTitle.textContent = "As estantes guardam segredos…";
+    owlTitle.textContent = "Nenhum resultado com estes filtros.";
     owlMessage.textContent = "Nada encontrado com esses critérios. Ajuste os filtros ou tente outra grafia.";
     owlMessage.classList.remove("typewriter");
   }
 
-  if (!motionReduced && !document.body.classList.contains("motion-paused") && items.length) {
-    burstSparkles(resultsNode, Math.min(12, items.length + 6));
-  }
 }
 
 function renderResults(items) {
@@ -634,16 +614,15 @@ function renderResult(item) {
   setLink(card, ".torrent-link", item.torrentUrl, torrentLabel);
 
   const favBtn = card.querySelector(".favorite-btn");
-  favBtn.classList.toggle("saved", isFavorited(item.id));
-  favBtn.setAttribute("aria-label", isFavorited(item.id) ? "Remover da estante" : "Guardar na estante");
+  const initiallySaved = isFavorited(item.id);
+  favBtn.classList.toggle("saved", initiallySaved);
+  favBtn.setAttribute("aria-label", initiallySaved ? "Remover da estante" : "Guardar na estante");
+  favBtn.setAttribute("title", initiallySaved ? "Remover da estante" : "Guardar na estante");
   favBtn.addEventListener("click", () => {
     const saved = toggleFavorite(item);
     favBtn.classList.toggle("saved", saved);
     favBtn.setAttribute("aria-label", saved ? "Remover da estante" : "Guardar na estante");
-    if (saved && !motionReduced && !document.body.classList.contains("motion-paused")) {
-      const rect = favBtn.getBoundingClientRect();
-      burstAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, 8, false);
-    }
+    favBtn.setAttribute("title", saved ? "Remover da estante" : "Guardar na estante");
   });
 
   bindDetails(card);
@@ -732,7 +711,7 @@ function renderStatistics(stats) {
   const cards = [
     { value: stats.databasesPerSearch, label: "bases consultadas em cada busca" },
     { value: stats.catalogedSources, label: "fontes catalogadas" },
-    { value: stats.apiSources, label: "bases com API dedicada" },
+    { value: stats.apiSources, label: "bases com busca própria" },
     { value: stats.htmlSources, label: "catálogos navegados por página" },
     { value: stats.trustedPdfHosts, label: "hosts de PDF confiáveis" },
     { value: stats.languages, label: "idiomas de filtro" },
@@ -860,7 +839,11 @@ function loadShelf() {
 }
 
 function saveShelf(list) {
-  localStorage.setItem(SHELF_KEY, JSON.stringify(list));
+  if (window.BA?.shelf) {
+    window.BA.shelf.push(list);
+  } else {
+    localStorage.setItem(SHELF_KEY, JSON.stringify(list));
+  }
   updateShelfCount();
 }
 
@@ -976,6 +959,7 @@ function refreshFavoriteButtons() {
     const saved = isFavorited(id);
     btn.classList.toggle("saved", saved);
     btn.setAttribute("aria-label", saved ? "Remover da estante" : "Guardar na estante");
+    btn.setAttribute("title", saved ? "Remover da estante" : "Guardar na estante");
   }
 }
 
@@ -1111,7 +1095,7 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-/* ============ Toasts e sparkles ============ */
+/* ============ Mensagens rápidas ============ */
 
 function toast(message) {
   const node = document.createElement("div");
@@ -1122,99 +1106,6 @@ function toast(message) {
     node.classList.add("out");
     setTimeout(() => node.remove(), 250);
   }, 2600);
-}
-
-function burstSparkles(container, count) {
-  const rect = container.getBoundingClientRect();
-  for (let i = 0; i < count; i++) {
-    const spark = document.createElement("span");
-    spark.className = "sparkle";
-    spark.style.left = `${Math.random() * rect.width}px`;
-    spark.style.top = `${Math.random() * rect.height}px`;
-    spark.style.setProperty("--sx", `${(Math.random() * 60 - 30).toFixed(0)}px`);
-    spark.style.setProperty("--sy", `${(Math.random() * 60 - 30).toFixed(0)}px`);
-    container.append(spark);
-    setTimeout(() => spark.remove(), 900);
-  }
-}
-
-/* ============ Efeitos mágicos (FX) ============ */
-
-function initFx() {
-  const paused = localStorage.getItem(MOTION_KEY) === "paused";
-  document.body.classList.toggle("motion-paused", paused);
-  fxToggle.setAttribute("aria-pressed", String(!paused));
-
-  fxToggle.addEventListener("click", () => {
-    const nowPaused = document.body.classList.toggle("motion-paused");
-    localStorage.setItem(MOTION_KEY, nowPaused ? "paused" : "on");
-    fxToggle.setAttribute("aria-pressed", String(!nowPaused));
-    if (!nowPaused && !motionReduced && !document.querySelector(".magic-mote")) spawnMotes();
-  });
-
-  if (!paused && !motionReduced) spawnMotes();
-}
-
-function spawnMotes() {
-  const count = Math.min(18, Math.max(8, Math.floor(window.innerWidth / 90)));
-  for (let i = 0; i < count; i++) {
-    const mote = document.createElement("span");
-    mote.className = "magic-mote";
-    mote.style.left = `${(Math.random() * 100).toFixed(1)}%`;
-    mote.style.setProperty("--mote-size", `${(2 + Math.random() * 4).toFixed(1)}px`);
-    mote.style.setProperty("--mote-speed", `${(9 + Math.random() * 9).toFixed(1)}s`);
-    mote.style.setProperty("--mote-delay", `${(Math.random() * 8).toFixed(1)}s`);
-    mote.style.setProperty("--mote-drift", `${(Math.random() * 120 - 60).toFixed(0)}px`);
-    fxLayer.append(mote);
-  }
-}
-
-/* ============ Céu estrelado ============ */
-
-function initSky() {
-  if (motionReduced) return;
-  const sky = document.querySelector("#skyLayer");
-  if (!sky) return;
-  const count = Math.min(90, Math.max(40, Math.floor(window.innerWidth / 14)));
-  for (let i = 0; i < count; i++) {
-    const star = document.createElement("span");
-    star.className = "star";
-    const size = (1 + Math.random() * 2).toFixed(1);
-    star.style.width = `${size}px`;
-    star.style.height = `${size}px`;
-    star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
-    star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
-    star.style.setProperty("--tw", `${(2.5 + Math.random() * 4).toFixed(1)}s`);
-    star.style.setProperty("--td", `${(Math.random() * 5).toFixed(1)}s`);
-    star.style.setProperty("--o", (0.3 + Math.random() * 0.6).toFixed(2));
-    if (Math.random() < 0.08) {
-      star.classList.add("beacon");
-      star.style.width = `${(2.5 + Math.random() * 1.5).toFixed(1)}px`;
-      star.style.height = star.style.width;
-    }
-    sky.append(star);
-  }
-}
-
-/* ============ Sparkles no cursor ============ */
-
-function initCursorSparkles() {
-  if (motionReduced || !window.matchMedia("(pointer: fine)").matches) return;
-  let last = 0;
-  document.addEventListener("pointermove", (event) => {
-    if (document.body.classList.contains("motion-paused")) return;
-    const now = performance.now();
-    if (now - last < 70) return;
-    last = now;
-    const spark = document.createElement("span");
-    spark.className = "cursor-spark";
-    spark.style.left = `${event.clientX + (Math.random() * 14 - 7)}px`;
-    spark.style.top = `${event.clientY + (Math.random() * 14 - 7)}px`;
-    spark.style.setProperty("--cx", `${(Math.random() * 44 - 22).toFixed(0)}px`);
-    spark.style.setProperty("--cy", `${(Math.random() * 44 - 22).toFixed(0)}px`);
-    document.body.append(spark);
-    setTimeout(() => spark.remove(), 700);
-  }, { passive: true });
 }
 
 /* ============ Revelação ao rolar ============ */
@@ -1237,33 +1128,6 @@ function initReveal() {
   for (const target of targets) observer.observe(target);
 }
 
-/* ============ Feitiço e explosão de luz ============ */
-
-function castSpell(button) {
-  if (motionReduced || document.body.classList.contains("motion-paused")) return;
-  const ring = document.createElement("span");
-  ring.className = "cast-ring";
-  button.append(ring);
-  setTimeout(() => ring.remove(), 720);
-}
-
-function burstAtPoint(x, y, count, big) {
-  if (motionReduced || document.body.classList.contains("motion-paused")) return;
-  for (let i = 0; i < count; i++) {
-    const spark = document.createElement("span");
-    spark.className = "sparkle";
-    const spread = big ? 70 : 44;
-    spark.style.left = `${x + (Math.random() * spread - spread / 2)}px`;
-    spark.style.top = `${y + (Math.random() * spread - spread / 2)}px`;
-    spark.style.width = `${big ? 5 + Math.random() * 4 : 4 + Math.random() * 2}px`;
-    spark.style.height = spark.style.width;
-    spark.style.setProperty("--sx", `${(Math.random() * 60 - 30).toFixed(0)}px`);
-    spark.style.setProperty("--sy", `${(Math.random() * 60 - 30).toFixed(0)}px`);
-    fxLayer.append(spark);
-    setTimeout(() => spark.remove(), 900);
-  }
-}
-
 /* ============ Escolha da coruja ============ */
 
 owlAction.addEventListener("click", () => {
@@ -1277,37 +1141,40 @@ owlAction.addEventListener("click", () => {
 
 /* ============ URL de entrada / sincronização ============ */
 
-function syncUrl(query) {
-  const params = new URLSearchParams();
-  params.set("q", query);
-  params.set("lang", languageInput.value);
-  if (pdfOnlyInput.checked) params.set("pdf", "1");
-  history.replaceState(null, "", `${location.pathname}?${params}`);
+function syncUrl() {
+  history.replaceState(null, "", buildShareUrl());
 }
 
 function applyUrlParams() {
   const params = new URLSearchParams(location.search);
   const query = params.get("q") || "";
   if (query) queryInput.value = query;
-  if (params.get("lang")) languageInput.value = params.get("lang");
+
+  const lang = params.get("lang");
+  if (lang && Array.from(languageInput.options).some((option) => option.value === lang)) {
+    languageInput.value = lang;
+  }
   pdfOnlyInput.checked = params.get("pdf") === "1";
-  if (params.get("sort")) sortInput.value = params.get("sort");
-  if (params.get("minYear")) yearMinInput.value = params.get("minYear");
-  if (params.get("maxYear")) yearMaxInput.value = params.get("maxYear");
+  const sort = params.get("sort");
+  if (sort && Array.from(sortInput.options).some((option) => option.value === sort)) {
+    sortInput.value = sort;
+  }
+  if (/^\d{4}$/.test(params.get("minYear") || "")) yearMinInput.value = params.get("minYear");
+  if (/^\d{4}$/.test(params.get("maxYear") || "")) yearMaxInput.value = params.get("maxYear");
   if (params.get("format")) {
     const wanted = params.get("format").split(",");
     for (const box of formatCheckboxes) box.checked = wanted.includes(box.value);
   }
-  if (params.get("cat")) categoryInput.value = params.get("cat");
+  const category = params.get("cat");
+  if (category && Array.from(categoryInput.options).some((option) => option.value === category)) {
+    categoryInput.value = category;
+  }
   return query;
 }
 
 /* ============ Inicialização ============ */
 
 function init() {
-  initFx();
-  initSky();
-  initCursorSparkles();
   initReveal();
   updateShelfCount();
   renderHistory();
@@ -1317,6 +1184,20 @@ function init() {
   const query = applyUrlParams();
   updateSearchNote();
   if (query) runSearch();
+
+  if (window.BA?.shelf) {
+    window.BA.shelf.sync().then(() => {
+      updateShelfCount();
+      renderShelf();
+      refreshFavoriteButtons();
+    });
+  }
 }
+
+window.addEventListener("ba:shelf", () => {
+  updateShelfCount();
+  renderShelf();
+  refreshFavoriteButtons();
+});
 
 init();

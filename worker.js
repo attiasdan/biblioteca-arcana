@@ -1,6 +1,8 @@
 import server from "./server.js";
 
-const API_PATHS = new Set(["/api/search", "/api/sources", "/api/stats", "/api/translate-pdf", "/api/translate-pdf-url"]);
+function isApiPath(pathname) {
+  return pathname === "/api" || pathname.startsWith("/api/");
+}
 
 function callHandler(requestUrl, request, env) {
   return new Promise((resolve) => {
@@ -29,7 +31,9 @@ function callHandler(requestUrl, request, env) {
 export default {
   async fetch(request, env) {
     const requestUrl = new URL(request.url);
-    if (API_PATHS.has(requestUrl.pathname)) {
+    // Todas as rotas /api/ passam pelo servidor; o restante é servido pelos assets,
+    // incluindo páginas novas como /conta.html e /privacidade.html.
+    if (isApiPath(requestUrl.pathname)) {
       return callHandler(requestUrl, request, env);
     }
     if (env && env.ASSETS && typeof env.ASSETS.fetch === "function") {

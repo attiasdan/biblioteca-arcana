@@ -5,6 +5,7 @@ node_modules/
 *.log
 .DS_Store
 tmp/
+data/
 __pycache__/
 .argos/
 backup_computador_positivo/

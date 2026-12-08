@@ -3,509 +3,92 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta
-      name="description"
-      content="Busque livros em qualquer idioma em acervos gratuitos, públicos e abertos ao redor do mundo."
-    >
-    <title>Biblioteca Arcana | Buscador Global de Livros</title>
+    <meta name="description" content="Encontre livros gratuitos e públicos em acervos de todo o mundo.">
+    <title>Biblioteca Arcana — encontre livros</title>
     <link rel="stylesheet" href="/styles.css?v=20260822-1">
+    <link rel="stylesheet" href="/theme.css?v=20260916-1">
   </head>
-  <body>
+  <body class="page-home">
     <div class="sky-layer" id="skyLayer" aria-hidden="true"></div>
-    <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
 
-    <header class="hero">
-      <div class="hero-aura" aria-hidden="true"></div>
-      <div class="topbar">
-        <a class="brand" href="#top" aria-label="Biblioteca Arcana, início">
-          <span class="brand-sigil" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 6.2c-1.8-1.5-4.1-2-6.4-2-.6 0-1.1 0-1.6.2v13.4c.5-.1 1.1-.2 1.6-.2 2.3 0 4.6.5 6.4 2 1.8-1.5 4.1-2 6.4-2 .5 0 1.1.1 1.6.2V4.4c-.5-.2-1.1-.2-1.6-.2-2.3 0-4.6.5-6.4 2Z" />
-              <path d="M12 6.2v13.4" />
-              <path d="M8.7 9c-.8-.6-1.8-.9-2.9-.9-.4 0-.8 0-1.1.1" />
-              <path d="M15.3 9c.8-.6 1.8-.9 2.9-.9.4 0 .8 0 1.1.1" />
-              <path d="M18.5 3.6l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5Z" />
-            </svg>
-          </span>
-          <span>
-            <strong>Biblioteca Arcana</strong>
-            <small>Acervos livres do mundo todo</small>
-          </span>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="brand" href="/" aria-label="Biblioteca Arcana, página inicial">
+          <span class="brand-mark" aria-hidden="true">BA</span>
+          <span class="brand-name">Biblioteca Arcana</span>
         </a>
-        <div class="topbar-actions">
-          <div class="status-pill" id="sourceCount">Fontes carregando</div>
-          <button
-            class="top-action"
-            id="shelfOpen"
-            type="button"
-            title="Minha estante"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4.5 20.5v-13c0-.83.67-1.5 1.5-1.5h12c.83 0 1.5.67 1.5 1.5v13" />
-              <path d="M4.5 13.2h15" />
-              <path d="M4.5 4.2h15" />
-              <path d="M7.2 9.9h2.9" />
-              <path d="M11.6 9.9h2.9" />
-              <path d="M15.9 9.9h2.1" />
-              <path d="M7.2 16.4h2.9" />
-              <path d="M11.6 16.4h2.9" />
-              <path d="M15.9 16.4h2.1" />
-            </svg>
-            <span class="sr-only">Minha estante</span>
-            <span class="top-action-count" id="shelfCount">0</span>
-          </button>
-          <button
-            class="fx-toggle"
-            id="fxToggle"
-            type="button"
-            aria-pressed="true"
-            title="Pausar efeitos mágicos"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="m6.5 17.5 11-11" />
-              <path d="m14.5 4.5 5 5" />
-              <path d="M9.5 9.5l1.6 1.6" />
-              <path d="M15 3l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7Z" />
-            </svg>
-            <span class="sr-only">Pausar efeitos mágicos</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="hero-content" id="top">
-        <div class="hero-copy">
-          <p class="eyebrow">O grande salão dos livros livres</p>
-          <h1>Encontre sua próxima leitura entre acervos do mundo todo.</h1>
-          <p class="hero-description">
-            Pesquise por título, autor ou ISBN. A coruja bibliotecária percorre os catálogos,
-            encontra PDFs públicos e destaca a melhor pista para você.
-          </p>
-        </div>
-        <div class="owl-callout" aria-hidden="true">
-          <span class="owl-callout-line"></span>
-          <span>Sabedoria entre estantes</span>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="siteMenu">
+          <span class="sr-only">Abrir menu</span><span aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
+        </button>
+        <nav class="site-menu" id="siteMenu" aria-label="Menu principal">
+          <a class="active" href="/" aria-current="page">Pesquisar</a>
+          <a href="/traduzir.html">Traduzir PDF</a>
+          <a href="/estante.html">Minha estante</a>
+          <a href="/ajuda.html">Ajuda</a>
+          <a href="/sobre.html">Como funciona</a>
+        </nav>
+        <div class="header-tools">
+          <span class="source-status" id="sourceCount">Fontes carregando</span>
+          <button class="header-shelf" id="shelfOpen" type="button" title="Abrir minha estante"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12v16l-6-3.5-6 3.5z"/></svg><span class="sr-only">Minha estante</span><span class="top-action-count" id="shelfCount">0</span></button>
         </div>
       </div>
     </header>
 
-    <main class="layout">
-      <section class="search-panel reveal" aria-label="Busca de livros">
-        <form id="searchForm" class="search-form">
-          <label class="search-label" for="query">Qual livro devemos procurar?</label>
-          <div class="search-row">
-            <div class="search-field">
-              <span class="search-glyph" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="10.8" cy="10.8" r="6.3" />
-                  <path d="m15.8 15.8 4.4 4.4" />
-                  <path d="M10.8 7.4l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1Z" />
-                </svg>
-              </span>
-              <input
-                id="query"
-                name="q"
-                type="search"
-                autocomplete="off"
-                placeholder="Ex.: Dom Casmurro, Pride and Prejudice, Cien años de soledad"
-                required
-              >
-            </div>
-            <button class="search-button" id="searchBtn" type="submit">
-              <span>Buscar nos acervos</span>
-              <span class="button-spark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                  <path d="M12 2.6c.55 4.6 2.3 6.35 6.9 6.9-4.6.55-6.35 2.3-6.9 6.9-.55-4.6-2.3-6.35-6.9-6.9 4.6-.55 6.35-2.3 6.9-6.9z" />
-                </svg>
-              </span>
-            </button>
-          </div>
-          <div class="search-footer">
-            <div class="filters" role="group" aria-label="Filtros">
-              <label for="language">Idioma
-                <select id="language" name="lang">
-                  <option value="any">Todos os idiomas</option>
-                  <option value="pt">Português</option>
-                  <option value="en">English</option>
-                  <option value="es">Español</option>
-                  <option value="fr">Français</option>
-                  <option value="de">Deutsch</option>
-                  <option value="it">Italiano</option>
-                </select>
-              </label>
-              <label>
-                <input id="pdfOnly" type="checkbox">
-                <span>Somente PDF disponível</span>
-              </label>
-            </div>
-            <span class="search-note" id="searchNote">Buscando em todos os idiomas</span>
-          </div>
-          <div class="filter-bar" role="group" aria-label="Filtros avançados">
-            <label class="filter-field" for="sortOrder">Ordenar
-              <select id="sortOrder">
-                <option value="relevance">Relevância</option>
-                <option value="year_desc">Ano (mais recente)</option>
-                <option value="year_asc">Ano (mais antigo)</option>
-                <option value="source">Fonte</option>
-                <option value="title">Título</option>
-              </select>
-            </label>
-            <label class="filter-field" for="yearMin">De
-              <input id="yearMin" type="number" min="1400" max="2100" placeholder="Ano mín." aria-label="Ano mínimo">
-            </label>
-            <label class="filter-field" for="yearMax">Até
-              <input id="yearMax" type="number" min="1400" max="2100" placeholder="Ano máx." aria-label="Ano máximo">
-            </label>
-            <span class="filter-divider" aria-hidden="true"></span>
-            <label class="check"><input type="checkbox" class="format-filter" value="PDF"> PDF</label>
-            <label class="check"><input type="checkbox" class="format-filter" value="EPUB"> ePub</label>
-            <label class="check"><input type="checkbox" class="format-filter" value="Audio"> Áudio</label>
-            <label class="check"><input type="checkbox" class="format-filter" value="texto"> Texto</label>
-            <label class="filter-field" for="category">Coleção
-              <select id="category">
-                <option value="all">Todas</option>
-                <option value="livro">Livros</option>
-                <option value="artigo">Artigos</option>
-                <option value="audiolivro">Audiolivros</option>
-                <option value="texto">Textos</option>
-              </select>
-            </label>
-          </div>
-          <div class="search-actions">
-            <button id="randomBtn" type="button" class="action-btn" title="Sorteia um clássico para pesquisar">
-              <span class="sigil" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="4.5" y="4.5" width="15" height="15" rx="3" />
-                  <circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none" />
-                  <circle cx="15" cy="9" r="1.1" fill="currentColor" stroke="none" />
-                  <circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none" />
-                  <circle cx="9" cy="15" r="1.1" fill="currentColor" stroke="none" />
-                  <circle cx="15" cy="15" r="1.1" fill="currentColor" stroke="none" />
-                </svg>
-              </span> Sorteio da coruja
-            </button>
-            <button id="shareBtn" type="button" class="action-btn" title="Copiar link desta busca">
-              <svg class="action-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M10 13.5a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7-7l-1.1 1.1" />
-                <path d="M14 10.5a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7 7l1.1-1.1" />
-              </svg>
-              Copiar link
-            </button>
-            <button id="exportBtn" type="button" class="action-btn" title="Exportar resultados como CSV">
-              <svg class="action-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5Z" />
-                <path d="M14 3.5V8.5h5" />
-                <path d="M12 12v4.5" />
-                <path d="m10 14.5 2 2 2-2" />
-              </svg>
-              Exportar CSV
-            </button>
-            <div class="history-chips" id="historyChips" aria-label="Buscas recentes"></div>
-          </div>
-          <div id="progressWrap" class="progress-wrap" hidden>
-            <div class="progress-info">
-              <span id="progressText">Preparando busca</span>
-              <span id="progressEta">estimando...</span>
-            </div>
-            <div
-              class="progress-track"
-              role="progressbar"
-              aria-label="Progresso da busca"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              aria-valuenow="0"
-            >
-              <div id="progressBar" class="progress-bar"></div>
-            </div>
-          </div>
-        </form>
-      </section>
+    <main>
+      <section class="home-hero" id="top">
+        <div class="home-hero-inner">
+          <p class="eyebrow">Pesquisa aberta para leitores</p>
+          <h1>Encontre o livro que você procura.</h1>
+          <p class="hero-description">Uma busca simples em bibliotecas, catálogos e acervos públicos do mundo todo.</p>
 
-      <section class="translate-panel reveal" aria-label="Traduzir PDF">
-        <div class="translate-heading">
-          <span class="eyebrow">Feitiço de tradução</span>
-          <h2>Transforme um PDF para outro idioma</h2>
-          <p>Envie um PDF com camada de texto e receba uma cópia traduzida mantendo páginas, imagens e a geometria original sempre que possível.</p>
-        </div>
-        <form id="translateForm" class="translate-form">
-          <label class="translate-file" for="translateFile">
-            <span>Arquivo PDF</span>
-            <input id="translateFile" type="file" accept="application/pdf,.pdf" required>
-          </label>
-          <label class="filter-field" for="translateSource">Idioma original
-            <select id="translateSource">
-              <option value="auto">Detectar automaticamente</option>
-              <option value="pt">Português</option>
-              <option value="en">English</option>
-              <option value="es">Español</option>
-              <option value="fr">Français</option>
-              <option value="de">Deutsch</option>
-              <option value="it">Italiano</option>
-              <option value="ja">日本語</option>
-              <option value="zh">中文</option>
-              <option value="ru">Русский</option>
-            </select>
-          </label>
-          <label class="filter-field" for="translateTarget">Traduzir para
-            <select id="translateTarget" required>
-              <option value="en">English</option>
-              <option value="pt">Português</option>
-              <option value="es">Español</option>
-              <option value="fr">Français</option>
-              <option value="de">Deutsch</option>
-              <option value="it">Italiano</option>
-              <option value="ja">日本語</option>
-              <option value="zh">中文</option>
-              <option value="ru">Русский</option>
-            </select>
-          </label>
-          <button id="translateBtn" class="action-btn translate-button" type="submit">Traduzir e baixar PDF</button>
-          <p id="translateStatus" class="translate-status" role="status" aria-live="polite"></p>
-          <div id="translateProgress" class="pdf-progress" hidden>
-            <div class="progress-info">
-              <span id="translateProgressText">Preparando a tradução…</span>
-              <span id="translateProgressEta">estimando…</span>
-            </div>
-            <div class="progress-track" role="progressbar" aria-label="Progresso estimado da tradução do PDF" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <div id="translateProgressBar" class="progress-bar"></div>
-            </div>
-          </div>
-        </form>
-        <p class="translate-note">Limite padrão: 100 MB. Não há limite artificial de páginas; PDFs escaneados precisam de OCR local antes do envio. No deploy, a tradução usa Workers AI; localmente, pode usar Argos/LibreTranslate sem cota remota.</p>
-      </section>
-
-      <div class="toasts" id="toasts" aria-live="polite"></div>
-
-      <dialog id="pdfTranslateDialog" class="pdf-translate-dialog" aria-labelledby="pdfTranslateTitle">
-        <form id="pdfTranslateDialogForm" class="pdf-translate-dialog-form">
-          <div class="translate-heading">
-            <span class="eyebrow">Tradução deste exemplar</span>
-            <h2 id="pdfTranslateTitle">Traduzir PDF</h2>
-            <p id="pdfTranslateBook" class="translate-dialog-book"></p>
-          </div>
-          <div class="translate-dialog-fields">
-            <label class="filter-field" for="pdfTranslateSource">Idioma original
-              <select id="pdfTranslateSource">
-                <option value="auto">Detectar automaticamente</option>
-                <option value="pt">Português</option>
-                <option value="en">English</option>
-                <option value="es">Español</option>
-                <option value="fr">Français</option>
-                <option value="de">Deutsch</option>
-                <option value="it">Italiano</option>
-                <option value="ja">日本語</option>
-                <option value="zh">中文</option>
-                <option value="ru">Русский</option>
-              </select>
-            </label>
-            <label class="filter-field" for="pdfTranslateTarget">Traduzir para
-              <select id="pdfTranslateTarget" required>
-                <option value="en">English</option>
-                <option value="pt">Português</option>
-                <option value="es">Español</option>
-                <option value="fr">Français</option>
-                <option value="de">Deutsch</option>
-                <option value="it">Italiano</option>
-                <option value="ja">日本語</option>
-                <option value="zh">中文</option>
-                <option value="ru">Русский</option>
-              </select>
-            </label>
-          </div>
-          <p id="pdfTranslateDialogStatus" class="translate-status" role="status" aria-live="polite"></p>
-          <div id="pdfTranslateProgress" class="pdf-progress" hidden>
-            <div class="progress-info">
-              <span id="pdfTranslateProgressText">Preparando a tradução…</span>
-              <span id="pdfTranslateProgressEta">estimando…</span>
-            </div>
-            <div class="progress-track" role="progressbar" aria-label="Progresso estimado da tradução do PDF" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <div id="pdfTranslateProgressBar" class="progress-bar"></div>
-            </div>
-          </div>
-          <div class="pdf-translate-dialog-actions">
-            <button id="pdfTranslateCancel" class="action-btn" type="button">Cancelar</button>
-            <button id="pdfTranslateSubmit" class="action-btn translate-button" type="submit">Traduzir e baixar</button>
-          </div>
-        </form>
-      </dialog>
-
-      <div class="shelf-overlay" id="shelfOverlay" hidden></div>
-      <aside class="shelf-panel" id="shelfPanel" aria-label="Minha estante" hidden>
-        <div class="shelf-head">
-          <h2>Minha estante</h2>
-          <button id="shelfClose" type="button" aria-label="Fechar estante">&#215;</button>
-        </div>
-        <p class="shelf-hint">Livros guardados ficam aqui e permanecem salvos neste navegador.</p>
-        <div class="shelf-list" id="shelfList"></div>
-      </aside>
-
-      <aside class="owl-guide reveal" id="owlGuide" aria-live="polite">
-        <div class="owl-orb">
-          <span class="owl-portrait" role="img" aria-label="Coruja bibliotecária"></span>
-          <span class="rune-ring" aria-hidden="true"></span>
-        </div>
-        <div class="owl-advice">
-          <p class="guide-label"><span aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.5 4C9.6 4 4.8 10.6 4.2 20l1.7-1.5" />
-              <path d="M20.5 4c-4.2 1.9-8.4 6.4-9.8 11.6" />
-              <path d="M6.6 18.6c1.7-.5 2.7-1.2 3.2-2.4" />
-            </svg>
-          </span> Conselho da bibliotecária</p>
-          <h2 id="owlTitle">As estantes estão à sua espera.</h2>
-          <p id="owlMessage">
-            Diga o nome de uma obra, de um autor ou de um ISBN. Eu indicarei a melhor opção com
-            PDF disponível.
-          </p>
-        </div>
-        <button class="owl-action" id="owlAction" type="button" hidden>
-          Ver melhor opção
-        </button>
-      </aside>
-
-      <section class="summary reveal" aria-live="polite" aria-label="Resumo da busca">
-        <div>
-          <span class="metric" id="resultCount">0</span>
-          <span class="metric-label">resultados</span>
-        </div>
-        <div>
-          <span class="metric" id="pdfCount">0</span>
-          <span class="metric-label">PDFs encontrados</span>
-        </div>
-        <div>
-          <span class="metric" id="sourceOkCount">0</span>
-          <span class="metric-label">fontes ativas</span>
+          <section class="search-panel" aria-label="Busca de livros">
+            <form id="searchForm" class="search-form">
+              <div class="search-row">
+                <div class="search-field"><span class="search-glyph" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.7 15.7 4.3 4.3"/></svg></span><label class="sr-only" for="query">Título, autor ou ISBN</label><input id="query" name="q" type="search" autocomplete="off" placeholder="Título, autor ou ISBN" required></div>
+                <button class="search-button" id="searchBtn" type="submit">Pesquisar</button>
+              </div>
+              <div class="search-basics">
+                <label for="language">Idioma<select id="language" name="lang"><option value="any">Todos</option><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option></select></label>
+                <label class="checkbox-label"><input id="pdfOnly" type="checkbox"> <span>Somente com PDF</span></label>
+                <span class="search-note" id="searchNote">Buscando em todos os idiomas</span><span class="keyboard-hint"><kbd>/</kbd> focar busca</span>
+              </div>
+              <details class="advanced-search"><summary>Mais filtros</summary><div class="filter-bar" role="group" aria-label="Filtros avançados">
+                <label class="filter-field" for="sortOrder">Ordenar<select id="sortOrder"><option value="relevance">Relevância</option><option value="year_desc">Ano mais recente</option><option value="year_asc">Ano mais antigo</option><option value="source">Fonte</option><option value="title">Título</option></select></label>
+                <label class="filter-field" for="yearMin">De<input id="yearMin" type="number" min="1400" max="2100" placeholder="Ano"></label><label class="filter-field" for="yearMax">Até<input id="yearMax" type="number" min="1400" max="2100" placeholder="Ano"></label>
+                <label class="filter-field" for="category">Coleção<select id="category"><option value="all">Todas</option><option value="livro">Livros</option><option value="artigo">Artigos</option><option value="audiolivro">Audiolivros</option><option value="texto">Textos</option></select></label>
+                <div class="format-options" aria-label="Formatos"><label><input type="checkbox" class="format-filter" value="PDF"> PDF</label><label><input type="checkbox" class="format-filter" value="EPUB"> ePub</label><label><input type="checkbox" class="format-filter" value="Audio"> Áudio</label><label><input type="checkbox" class="format-filter" value="texto"> Texto</label></div>
+              </div></details>
+              <div class="search-actions"><button id="randomBtn" type="button" class="action-btn">Estou com sorte</button><button id="shareBtn" type="button" class="action-btn">Copiar link</button><button id="exportBtn" type="button" class="action-btn">Exportar CSV</button><div class="history-chips" id="historyChips" aria-label="Buscas recentes"></div></div>
+              <div id="progressWrap" class="progress-wrap" hidden><div class="progress-info"><span id="progressText">Preparando busca</span><span id="progressEta">estimando...</span></div><div class="progress-track" role="progressbar" aria-label="Progresso da busca" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressBar" class="progress-bar"></div></div></div>
+            </form>
+          </section>
         </div>
       </section>
 
-      <section id="message" class="message reveal">
-        Digite uma busca para consultar acervos gratuitos e públicos do mundo todo.
+      <section class="content-shell search-results-section" aria-label="Resultados da busca">
+        <div class="results-toolbar"><div><p class="section-kicker">Resultados</p><h2>Livros encontrados</h2></div><a class="text-link" href="/ajuda.html#busca">Como pesquisar melhor?</a></div>
+        <section class="summary" aria-live="polite" aria-label="Resumo da busca"><div><strong class="metric" id="resultCount">0</strong><span class="metric-label">resultados</span></div><div><strong class="metric" id="pdfCount">0</strong><span class="metric-label">com PDF</span></div><div><strong class="metric" id="sourceOkCount">0</strong><span class="metric-label">fontes ativas</span></div></section>
+        <section id="message" class="message" aria-live="polite">Digite um título, autor ou ISBN para começar.</section><section id="results" class="results" aria-label="Resultados"></section>
+        <aside class="owl-guide" id="owlGuide" aria-live="polite"><div class="owl-orb" aria-hidden="true">BA</div><div class="owl-advice"><p class="guide-label">Dica rápida</p><h2 id="owlTitle">Comece pelo nome do livro.</h2><p id="owlMessage">Você também pode pesquisar por autor ou ISBN. Os resultados com texto completo aparecem primeiro.</p></div><button class="owl-action" id="owlAction" type="button" hidden>Ver melhor opção</button></aside>
       </section>
 
-      <section id="results" class="results reveal" aria-label="Resultados"></section>
-
-      <section class="catalog-panel reveal" aria-label="Catálogos">
-        <div class="section-heading">
-          <div>
-            <p class="section-kicker">Mapa dos acervos</p>
-            <h2>Catálogos pesquisados</h2>
-          </div>
-          <span id="catalogStatus">carregando</span>
-        </div>
-        <div id="catalogList" class="catalog-list"></div>
+      <section class="content-shell home-links" aria-label="Recursos da Biblioteca Arcana">
+        <a class="feature-card" href="/traduzir.html"><span class="feature-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 5.5h9M8.5 3v2.5M6.5 5.5c.8 3.5 2.6 6.1 5.5 8.1M5 13.5c2.5-1.1 4.6-2.8 6.2-5.1M14.5 18h5M17 14.5l-3 6"/></svg></span><span><strong>Traduzir PDF</strong><small>Converta um livro para outro idioma com instruções claras.</small></span><span class="feature-arrow" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="feature-card" href="/estante.html"><span class="feature-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M6 4.5h12v16l-6-3.5-6 3.5z"/></svg></span><span><strong>Minha estante</strong><small>Guarde seus resultados favoritos neste navegador.</small></span><span class="feature-arrow" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="feature-card" href="/sobre.html"><span class="feature-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 10.8v5.4M12 7.5h.01"/></svg></span><span><strong>Como funciona</strong><small>Entenda as fontes, os formatos e os limites do serviço.</small></span><span class="feature-arrow" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
       </section>
 
-      <section class="stats-panel reveal" aria-label="Estatísticas">
-        <div class="section-heading">
-          <div>
-            <p class="section-kicker">Números do salão</p>
-            <h2>Estatísticas</h2>
-          </div>
-          <span id="statsStatus">estimando</span>
-        </div>
-        <div class="stats-grid" id="statsGrid"></div>
-        <p class="stats-fact" id="statsFact" aria-live="polite"></p>
-        <p class="stats-last" id="statsLast"></p>
-      </section>
+      <section class="content-shell secondary-info" aria-label="Informações do sistema"><div class="info-block"><div class="section-heading"><div><p class="section-kicker">Fontes consultadas</p><h2>Acervos conectados</h2></div><span id="catalogStatus">carregando</span></div><div id="catalogList" class="catalog-list"></div></div><div class="info-block"><div class="section-heading"><div><p class="section-kicker">Transparência</p><h2>Sobre esta busca</h2></div><span id="statsStatus">estimando</span></div><div class="stats-grid" id="statsGrid"></div><p class="stats-fact" id="statsFact"></p><p class="stats-last" id="statsLast"></p></div></section>
     </main>
 
-    <footer class="footer reveal">
-      <span class="footer-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
-          <path d="M12 2.6c.55 4.6 2.3 6.35 6.9 6.9-4.6.55-6.35 2.3-6.9 6.9-.55-4.6-2.3-6.35-6.9-6.9 4.6-.55 6.35-2.3 6.9-6.9z" />
-        </svg>
-      </span>
-      <p>Livros gratuitos, públicos e abertos, reunidos em uma única busca.</p>
-      <a
-        class="footer-link"
-        href="https://github.com/attiasdan/biblioteca-arcana"
-        target="_blank"
-        rel="noreferrer"
-      >
-        <svg viewBox="0 0 16 16" fill="currentColor" stroke="none" aria-hidden="true">
-          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
-        </svg>
-        Código no GitHub
-      </a>
-    </footer>
+    <footer class="site-footer"><div class="content-shell footer-inner"><span>Biblioteca Arcana · livros livres, públicos e abertos</span><span><a href="/ajuda.html">Ajuda</a><a href="/sobre.html">Como funciona</a><a href="https://github.com/attiasdan/biblioteca-arcana" target="_blank" rel="noreferrer">Código no GitHub</a></span></div></footer>
 
-    <template id="skeletonTemplate">
-      <div class="skeleton-card" aria-hidden="true">
-        <div class="skeleton-cover"></div>
-        <div class="skeleton-body">
-          <span class="skeleton-line w35"></span>
-          <span class="skeleton-line w85"></span>
-          <span class="skeleton-line w60"></span>
-          <span class="skeleton-line w70"></span>
-        </div>
-      </div>
-    </template>
+    <div class="toasts" id="toasts" aria-live="polite"></div><div class="shelf-overlay" id="shelfOverlay" hidden></div><aside class="shelf-panel" id="shelfPanel" aria-label="Minha estante" hidden><div class="shelf-head"><h2>Minha estante</h2><button id="shelfClose" type="button" aria-label="Fechar estante">×</button></div><p class="shelf-hint">Os itens ficam salvos somente neste navegador.</p><div class="shelf-list" id="shelfList"></div></aside>
 
-    <template id="resultTemplate">
-      <article class="result-card">
-        <div class="cover-wrap">
-          <img class="cover" alt="">
-          <div class="cover-fallback"><span>Livro</span></div>
-        </div>
-        <div class="result-main">
-          <div class="result-meta">
-            <span class="best-badge" hidden>Escolha da coruja</span>
-            <span class="site"></span>
-            <span class="availability"></span>
-            <span class="language"></span>
-            <button class="favorite-btn" type="button" aria-label="Guardar na estante" title="Guardar na estante">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3.7l2.5 5.1 5.6.8-4 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4-4 5.6-.8Z" />
-              </svg>
-            </button>
-          </div>
-          <h2 class="title"></h2>
-          <p class="authors"></p>
-          <p class="book-meta" hidden></p>
-          <div class="format-row"></div>
-          <p class="pdf-origin" hidden></p>
-          <div class="detail-controls" aria-label="Informações sobre o livro">
-            <button class="detail-toggle summary-toggle" type="button" aria-expanded="false">
-              <span class="detail-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7 3.5h7l4.5 4.5V20a.9.9 0 0 1-.9.9H7a.9.9 0 0 1-.9-.9V4.4A.9.9 0 0 1 7 3.5Z" />
-                  <path d="M14 3.5V8.5h4.5" />
-                  <path d="M9 12.5h6" />
-                  <path d="M9 16h6" />
-                </svg>
-              </span>
-              <span class="detail-toggle-label">Ver resumo</span>
-            </button>
-            <button class="detail-toggle review-toggle" type="button" aria-expanded="false">
-              <span class="detail-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20.5 4C9.6 4 4.8 10.6 4.2 20l1.7-1.5" />
-                  <path d="M20.5 4c-4.2 1.9-8.4 6.4-9.8 11.6" />
-                  <path d="M6.6 18.6c1.7-.5 2.7-1.2 3.2-2.4" />
-                </svg>
-              </span>
-              <span class="detail-toggle-label">Ver resenha</span>
-            </button>
-          </div>
-          <div class="detail-panel summary-panel" hidden>
-            <p class="detail-heading">Resumo da obra</p>
-            <p class="detail-copy summary-copy"></p>
-          </div>
-          <div class="detail-panel review-panel" hidden>
-            <p class="detail-heading">Resenha da edição</p>
-            <p class="detail-copy review-copy"></p>
-          </div>
-          <div class="actions">
-            <a class="source-link" target="_blank" rel="noreferrer">Fonte original</a>
-            <a class="pdf-link" target="_blank" rel="noreferrer">Baixar PDF</a>
-            <button class="pdf-translate-link" type="button" hidden>Traduzir PDF</button>
-<a class="epub-link" target="_blank" rel="noreferrer">Baixar ePub</a>
-            <a class="reader-link" target="_blank" rel="noreferrer">Ler / imprimir PDF</a>
-            <a class="torrent-link" target="_blank" rel="noreferrer">Baixar via torrent</a>
-          </div>
-        </div>
-      </article>
-    </template>
+    <dialog id="pdfTranslateDialog" class="pdf-translate-dialog" aria-labelledby="pdfTranslateTitle"><form id="pdfTranslateDialogForm" class="pdf-translate-dialog-form"><div class="translate-heading"><p class="section-kicker">Tradução</p><h2 id="pdfTranslateTitle">Traduzir PDF</h2><p id="pdfTranslateBook" class="translate-dialog-book"></p></div><div class="translate-dialog-fields"><label class="filter-field" for="pdfTranslateSource">Idioma original<select id="pdfTranslateSource"><option value="auto">Detectar automaticamente</option><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="zh">中文</option><option value="ru">Русский</option></select></label><label class="filter-field" for="pdfTranslateTarget">Traduzir para<select id="pdfTranslateTarget"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="zh">中文</option><option value="ru">Русский</option></select></label></div><p id="pdfTranslateDialogStatus" class="translate-status" role="status" aria-live="polite"></p><div id="pdfTranslateProgress" class="pdf-progress" hidden><div class="progress-info"><span id="pdfTranslateProgressText">Preparando…</span><span id="pdfTranslateProgressEta">estimando…</span></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="pdfTranslateProgressBar" class="progress-bar"></div></div></div><div class="pdf-translate-dialog-actions"><button id="pdfTranslateCancel" class="action-btn" type="button">Cancelar</button><button id="pdfTranslateSubmit" class="action-btn primary" type="submit">Traduzir e baixar</button></div></form></dialog>
 
-    <script src="/app.js?v=20260807-7" defer></script>
+    <template id="skeletonTemplate"><div class="skeleton-card" aria-hidden="true"><div class="skeleton-cover"></div><div class="skeleton-body"><span class="skeleton-line w35"></span><span class="skeleton-line w85"></span><span class="skeleton-line w60"></span><span class="skeleton-line w70"></span></div></div></template>
+    <template id="resultTemplate"><article class="result-card"><div class="cover-wrap"><img class="cover" alt=""><div class="cover-fallback"><span>Livro</span></div></div><div class="result-main"><div class="result-meta"><span class="best-badge" hidden>Melhor opção</span><span class="site"></span><span class="availability"></span><span class="language"></span><button class="favorite-btn" type="button" aria-label="Guardar na estante" title="Guardar na estante"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12v16l-6-3.5-6 3.5z"/></svg></button></div><h2 class="title"></h2><p class="authors"></p><p class="book-meta" hidden></p><div class="format-row"></div><p class="pdf-origin" hidden></p><div class="detail-controls" aria-label="Informações sobre o livro"><button class="detail-toggle summary-toggle" type="button" aria-expanded="false"><span class="detail-toggle-label">Ver resumo</span></button><button class="detail-toggle review-toggle" type="button" aria-expanded="false"><span class="detail-toggle-label">Ver direitos</span></button></div><div class="detail-panel summary-panel" hidden><p class="detail-heading">Resumo</p><p class="detail-copy summary-copy"></p></div><div class="detail-panel review-panel" hidden><p class="detail-heading">Direitos e acesso</p><p class="detail-copy review-copy"></p></div><div class="actions"><a class="source-link" target="_blank" rel="noreferrer">Fonte original</a><a class="pdf-link" target="_blank" rel="noreferrer">Abrir PDF</a><button class="pdf-translate-link" type="button" hidden>Traduzir PDF</button><a class="epub-link" target="_blank" rel="noreferrer">Baixar ePub</a><a class="reader-link" target="_blank" rel="noreferrer">Ler online</a><a class="torrent-link" target="_blank" rel="noreferrer">Torrent</a></div></div></article></template>
+    <script src="/site.js?v=20260916-1" defer></script><script src="/app.js?v=20260916-1" defer></script>
   </body>
 </html>

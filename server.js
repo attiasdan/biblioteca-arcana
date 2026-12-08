@@ -2,6 +2,7 @@
 
 const path = require("path");
 const { URL } = require("url");
+const { handleAuthRequest, accountsAvailable } = require("./auth.js");
 
 const PORT = Number(process.env.PORT || 4173);
 const PUBLIC_DIR = typeof __dirname !== "undefined" ? path.join(__dirname, "public") : "public";
@@ -615,6 +616,17 @@ async function handleRequest(requestUrl, response, request = null, runtime = {})
 
     if (requestUrl.pathname === "/api/translate-pdf-url") {
       await handlePdfUrlTranslation(requestUrl, response, request, runtime);
+      return;
+    }
+
+    const authResponse = await handleAuthRequest(requestUrl.pathname, request, runtime);
+    if (authResponse) {
+      sendJson(response, authResponse.body, authResponse.status, authResponse.headers);
+      return;
+    }
+
+    if (requestUrl.pathname === "/api/config") {
+      sendJson(response, buildPublicConfig(runtime));
       return;
     }
 
@@ -2607,6 +2619,32 @@ function buildSourceDirectory() {
   });
 }
 
+function buildPublicConfig(runtime = {}) {
+  const runtimeEnv = runtime && runtime.env ? runtime.env : {};
+  const nodeEnv = typeof process !== "undefined" && process.env ? process.env : {};
+  const read = (key) => String(runtimeEnv[key] || nodeEnv[key] || "").trim();
+  const adsenseClient = read("ADSENSE_CLIENT");
+  const adsEnabled = read("ADS_ENABLED") !== "0" && Boolean(adsenseClient);
+
+  return {
+    siteName: "Biblioteca Arcana",
+    contactEmail: read("CONTACT_EMAIL"),
+    sponsorEmail: read("SPONSOR_EMAIL") || read("CONTACT_EMAIL"),
+    accounts: accountsAvailable(runtime),
+    ads: {
+      enabled: adsEnabled,
+      client: adsEnabled ? adsenseClient : "",
+      slots: {
+        top: read("ADSENSE_SLOT_TOP"),
+        inline: read("ADSENSE_SLOT_INLINE"),
+        footer: read("ADSENSE_SLOT_FOOTER")
+      },
+      consentRequired: true,
+      label: "Publicidade"
+    }
+  };
+}
+
 function buildStatistics() {
   const catalogedSources = new Set(
     [...API_SOURCES, ...HTML_SOURCES, ...ADDITIONAL_SOURCES, ...DISCOVERY_SOURCES].map((source) => source.id)
@@ -2618,13 +2656,13 @@ function buildStatistics() {
   const formatCombinations = languages * Math.pow(2, 4);
 
   const facts = [
-    `Cada busca dispara ${databasesPerSearch} bases em paralelo — se fossem consultadas em série, seriam cerca de ${databasesPerSearch} segundos por busca.`,
-    `São ${catalogedSources} fontes catalogadas para no máximo ${MAX_RESULTS} resultados exibidos: em média, cada fonte "empresta" menos de 1 resultado por busca.`,
-    `O cache guarda até ${SEARCH_CACHE_MAX_ENTRIES} buscas por ${cacheTtlMinutes} minutos. Se 100 pessoas procurarem o mesmo livro em uma hora, metade delas não precisa refazer o trabalho.`,
-    `Com ${languages} idiomas e 4 filtros de formato (PDF, ePub, áudio e texto), existem ${formatCombinations} combinações básicas de filtro — além do interruptor "Somente PDF".`,
-    `${trustedPdfHosts} domínios são considerados fontes confiáveis de PDF público; qualquer arquivo vindo de fora deles passa por conferência extra antes de ser anexado.`,
+    `Cada busca consulta ${databasesPerSearch} fontes ao mesmo tempo para entregar uma resposta mais rápida.`,
+    `São ${catalogedSources} fontes catalogadas para no máximo ${MAX_RESULTS} resultados exibidos em cada busca.`,
+    `As buscas recentes ficam temporariamente aceleradas para evitar esperas desnecessárias quando o mesmo livro é procurado novamente.`,
+    `Com ${languages} idiomas e 4 filtros de formato (PDF, ePub, áudio e texto), você pode combinar a pesquisa de várias maneiras.`,
+    `${trustedPdfHosts} sites são considerados fontes confiáveis de PDF público; arquivos de outros lugares passam por uma conferência extra.`,
     `Textos de domínio público no Internet Archive podem ser baixados pelo torrent oficial da própria instituição, além do download direto do PDF.`,
-    `A busca equilibra ${API_SOURCES.length} bases com API dedicada e ${HTML_SOURCES.length} catálogos navegados por página, combinando velocidade e cobertura.`
+    `A busca combina ${API_SOURCES.length} fontes de consulta direta e ${HTML_SOURCES.length} catálogos navegados, equilibrando velocidade e cobertura.`
   ];
 
   return {
@@ -2715,10 +2753,11 @@ async function fetchWithTimeout(url, timeoutMs, options) {
   }
 }
 
-function sendJson(response, payload, status = 200) {
+function sendJson(response, payload, status = 200, extraHeaders = {}) {
   response.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "no-store"
+    "Cache-Control": "no-store",
+    ...extraHeaders
   });
   response.end(JSON.stringify(payload));
 }
@@ -2884,4 +2923,4 @@ function readableError(error) {
   return cleanText(error && error.message ? error.message : "Falha ao consultar fonte");
 }
 
-module.exports = { handleRequest, serveStatic, buildStatistics, SOURCE_PAYLOAD };
+module.exports = { handleRequest, serveStatic, buildStatistics, buildPublicConfig, SOURCE_PAYLOAD };

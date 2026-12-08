@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Traduza PDFs mantendo a estrutura das páginas.">
+    <title>Traduzir PDF — Biblioteca Arcana</title>
+    <link rel="stylesheet" href="/styles.css?v=20260822-1">
+    <link rel="stylesheet" href="/theme.css?v=20260916-1">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="brand" href="/" aria-label="Biblioteca Arcana, página inicial"><span class="brand-mark" aria-hidden="true">BA</span><span class="brand-name">Biblioteca Arcana</span></a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="siteMenu"><span class="sr-only">Abrir menu</span><span aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></button>
+        <nav class="site-menu" id="siteMenu" aria-label="Menu principal"><a href="/">Pesquisar</a><a href="/traduzir.html">Traduzir PDF</a><a href="/estante.html">Minha estante</a><a href="/ajuda.html">Ajuda</a><a href="/sobre.html">Como funciona</a></nav>
+        <div class="header-tools"><a class="header-shelf" href="/estante.html" title="Minha estante"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12v16l-6-3.5-6 3.5z"/></svg><span class="sr-only">Minha estante</span></a></div>
+      </div>
+    </header>
+    <main class="page-main">
+      <div class="page-intro"><p class="eyebrow">Ferramenta de tradução</p><h1>Traduza um PDF sem complicação.</h1><p>Envie um PDF com texto selecionável, escolha os idiomas e baixe uma nova versão mantendo a estrutura das páginas sempre que possível.</p></div>
+      <div class="translate-workspace">
+        <section class="page-card translate-form-card">
+          <form id="translatePageForm">
+            <label class="dropzone" id="translateDropzone" for="translateFile">
+              <span aria-hidden="true" class="feature-icon"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3"/></svg></span>
+              <span><strong>Escolha ou arraste seu PDF aqui</strong><span id="translateFileName">Nenhum arquivo selecionado</span></span>
+              <input id="translateFile" type="file" accept="application/pdf,.pdf" required>
+            </label>
+            <div class="translate-fields">
+              <label class="filter-field" for="translateSource">Idioma original<select id="translateSource"><option value="auto">Detectar automaticamente</option><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="zh">中文</option><option value="ru">Русский</option></select></label>
+              <label class="filter-field" for="translateTarget">Traduzir para<select id="translateTarget"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="zh">中文</option><option value="ru">Русский</option></select></label>
+            </div>
+            <button class="action-btn primary translate-submit" id="translateBtn" type="submit">Traduzir e baixar PDF</button>
+            <p id="translateStatus" class="translate-status" role="status" aria-live="polite"></p>
+            <div id="translateProgress" class="pdf-progress" hidden><div class="progress-info"><span id="translateProgressText">Preparando…</span><span id="translateProgressEta">estimando…</span></div><div class="progress-track" role="progressbar" aria-label="Progresso da tradução" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="translateProgressBar" class="progress-bar"></div></div></div>
+          </form>
+          <p class="translate-note">Limite padrão: 100 MB. Não há limite artificial de páginas. PDFs formados apenas por imagens precisam primeiro de reconhecimento de texto antes do envio.</p>
+        </section>
+        <aside class="page-card status-box"><h2>Antes de começar</h2><ul><li>Use um PDF em que seja possível selecionar o texto.</li><li>Arquivos grandes podem levar alguns minutos.</li><li>O arquivo traduzido é baixado diretamente para o seu dispositivo.</li><li>Na versão publicada, a tradução usa o mecanismo de inteligência artificial do serviço.</li></ul></aside>
+      </div>
+      <section class="page-card"><h2>Como funciona</h2><div class="step-grid"><div class="step"><span class="step-number">01</span><strong>Envie o arquivo</strong><p>O sistema extrai os textos de cada página.</p></div><div class="step"><span class="step-number">02</span><strong>Traduza os blocos</strong><p>O idioma é convertido em lotes para agilizar o processamento.</p></div><div class="step"><span class="step-number">03</span><strong>Baixe o resultado</strong><p>As páginas são remontadas em um novo PDF.</p></div></div></section>
+    </main>
+    <footer class="site-footer"><div class="content-shell footer-inner"><span>Biblioteca Arcana · <span data-current-year></span></span><span><a href="/ajuda.html">Ajuda</a><a href="/sobre.html">Como funciona</a></span></div></footer>
+    <script src="/site.js?v=20260916-1" defer></script><script src="/translate.js?v=20260916-1" defer></script>
+  </body>
+</html>
